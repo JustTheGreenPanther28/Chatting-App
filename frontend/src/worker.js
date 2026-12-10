@@ -9,7 +9,8 @@ export default {
     const { pathname, search } = url
 
     if (pathname.startsWith('/storage/') && env.STORAGE_URL) {
-      const target = new URL(pathname.replace(/^\/storage/, '') + search, env.STORAGE_URL)
+      const base = env.STORAGE_URL.replace(/\/$/, '')
+      const target = new URL(base + pathname.replace(/^\/storage/, '') + search)
       return fetch(new Request(target, request))
     }
 
