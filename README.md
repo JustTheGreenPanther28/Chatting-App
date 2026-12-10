@@ -117,7 +117,60 @@ docker compose start rabbitmq  # pending events are published automatically
 
 ---
 
+## Live Deployment
+
+- **Frontend (Cloudflare Workers):** https://chatting-app.vedantmaheshwari0528.workers.dev
+- **API Gateway (Render):** https://tilechat-api-gateway.onrender.com
+- **Microservices (Render):** `tilechat-user-service`, `tilechat-chat-service`, `tilechat-notification-service`
+- **Backing Infrastructure:** Supabase PostgreSQL (`user_svc`, `chat_svc`, `notification_svc` schemas), Upstash Redis (TLS), CloudAMQP RabbitMQ (TLS)
+
+---
+
 ## UML Diagrams
+
+### 0. Component & Deployment Diagram
+
+```mermaid
+flowchart LR
+    Browser["React 18 SPA (Browser)"]
+
+    subgraph CF["Cloudflare Workers (chatting-app)"]
+        Worker["Worker Proxy + Static ASSETS\n(chatting-app.vedantmaheshwari0528.workers.dev)"]
+    end
+
+    subgraph Render["Render (Singapore)"]
+        GW["tilechat-api-gateway\n(tilechat-api-gateway.onrender.com)"]
+        UserSvc["tilechat-user-service"]
+        ChatSvc["tilechat-chat-service"]
+        NotifSvc["tilechat-notification-service"]
+    end
+
+    subgraph CloudInfra["Managed Backing Services"]
+        Supabase[("Supabase PostgreSQL\n(user_svc, chat_svc, notification_svc)")]
+        Upstash[("Upstash Redis\n(TLS :6379)")]
+        CloudAMQP["CloudAMQP RabbitMQ\n(TLS :5671, tilechat.events)"]
+    end
+
+    Browser -->|"HTTPS / WSS"| Worker
+    Worker -->|"/api/*, /ws, /ws-notifications"| GW
+
+    GW -->|"Rate Limit (TLS)"| Upstash
+    GW -->|"/api/auth/**, /api/users/**"| UserSvc
+    GW -->|"/api/conversations/**, /api/messages/**, /api/blocks/**, /ws"| ChatSvc
+    GW -->|"/api/notifications/**, /ws-notifications"| NotifSvc
+
+    UserSvc -->|"schema: user_svc"| Supabase
+    UserSvc -->|"Cache (TLS)"| Upstash
+    UserSvc -->|"OutboxRelay: user.*"| CloudAMQP
+
+    ChatSvc -->|"schema: chat_svc"| Supabase
+    ChatSvc -->|"Cache (TLS)"| Upstash
+    CloudAMQP -->|"chat-service.user-events"| ChatSvc
+    ChatSvc -->|"OutboxRelay: message.created, group.members-added"| CloudAMQP
+
+    NotifSvc -->|"schema: notification_svc"| Supabase
+    CloudAMQP -->|"notification-service.*"| NotifSvc
+```
 
 ### 1. Class Diagrams
 
