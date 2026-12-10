@@ -8,7 +8,7 @@ A full-stack, real-time microservices chat application built with **Java 17 / Sp
 
 ## Live Deployment
 
-- **Frontend (Cloudflare Workers):** https://chatting-app.vedantmaheshwari0528.workers.dev
+- **Frontend (Cloudflare Workers):** PRIVATE
 - **API Gateway (Render):** https://tilechat-api-gateway.onrender.com
 - **Backend Microservices (Render):**
   - `tilechat-user-service`: https://tilechat-user-service.onrender.com
