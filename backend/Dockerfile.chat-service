@@ -3,7 +3,7 @@ ARG SERVICE=chat-service
 WORKDIR /src
 COPY . .
 RUN --mount=type=cache,target=/root/.m2 \
-    mvn -B -q -pl ${SERVICE} -am package -DskipTests && \
+    mvn -B -q -s /src/maven-settings.xml -pl ${SERVICE} -am package -DskipTests && \
     cp ${SERVICE}/target/${SERVICE}-*.jar /app.jar
 
 FROM eclipse-temurin:17-jre
